@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thiệp Mời Tiệc Đầy Tháng</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%8D%92%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts hỗ trợ tiếng Việt mượt mà -->
@@ -68,20 +69,9 @@
                 radial-gradient(circle at 86% 12%, rgba(255,196,211,.75) 0 110px, transparent 111px),
                 radial-gradient(circle at 82% 82%, rgba(255,255,255,.65) 0 150px, transparent 151px),
                 linear-gradient(135deg, #fff7f9 0%, #ffdfe7 48%, #fff5f7 100%);
-            background-attachment: fixed;
             color: var(--text-dark);
             transition: background-color 0.4s ease, color 0.4s ease;
             overflow-x: hidden;
-        }
-
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            backdrop-filter: blur(18px) saturate(135%);
-            -webkit-backdrop-filter: blur(18px) saturate(135%);
-            pointer-events: none;
         }
 
         .font-script {
@@ -474,14 +464,14 @@
                 <p class="text-xs mt-1 theme-text-muted">Trân trọng kính mời:</p>
                 <p class="poster-title font-script text-4xl sm:text-5xl font-bold mt-2">Cùng dự buổi tiệc<br>Đầy Tháng</p>
                 <p class="poster-name text-lg sm:text-xl font-script font-bold">
-                    <span id="display-nickname">Lan Chi</span> - <span id="display-fullname">Cherry</span>
+                    <span id="display-nickname"></span> - <span id="display-fullname"></span>
                 </p>
             </div>
 
             <div class="info-strip mx-0 px-5 py-5 text-center">
-                <p class="text-xs sm:text-sm font-bold leading-relaxed">
-                    Bé là <strong>Nguyệt Đỏ</strong><br>
-                    mày mắn, đáng yêu và luôn được yêu thương!
+                <p id="display-subtitle" class="text-xs sm:text-sm font-bold leading-relaxed whitespace-pre-line">
+                    Bé là
+                    may mắn, đáng yêu và luôn được yêu thương!
                 </p>
                 <p id="display-message" class="sr-only"></p>
             </div>
@@ -504,7 +494,7 @@
                     </div>
                     <div class="flex-1">
                         <p class="text-sm font-extrabold text-pink-600">Địa điểm:</p>
-                        <p id="display-venue-name" class="text-sm font-bold mt-1">Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du</p>
+                        <p id="display-venue-name" class="text-sm font-bold mt-1"></p>
                         <p id="display-venue-address" class="text-xs mt-1 theme-text-muted"></p>
                         <a id="display-map-link" href="https://maps.google.com" target="_blank" rel="noopener noreferrer"
                            class="inline-flex mt-3 text-xs font-bold text-pink-600 underline">
@@ -701,11 +691,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold mb-1">Tên ở nhà (Biệt danh)</label>
-                        <input type="text" id="input-nickname" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="Lan Chi">
+                        <input type="text" id="input-nickname" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
                     </div>
                     <div>
                         <label class="block text-xs font-bold mb-1">Họ và tên khai sinh</label>
-                        <input type="text" id="input-fullname" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="Cherry">
+                        <input type="text" id="input-fullname" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
                     </div>
                     <div>
                         <label class="block text-xs font-bold mb-1">Tên Ba</label>
@@ -737,12 +727,17 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-gray-500">4. Địa điểm tổ chức</label>
                     <div>
                         <label class="block text-xs font-bold mb-1">Tên nhà hàng / Tư gia</label>
-                        <input type="text" id="input-venue-name" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du">
+                        <input type="text" id="input-venue-name" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
                     </div>
                     <div>
                         <label class="block text-xs font-bold mb-1">Địa chỉ chi tiết</label>
                         <input type="text" id="input-venue-address" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
                     </div>
+                </div>
+
+                <div class="pt-2 border-t border-gray-100">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Dòng giới thiệu ngắn</label>
+                    <textarea id="input-subtitle" rows="2" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" placeholder="Bé là&#10;may mắn, đáng yêu và luôn được yêu thương!"></textarea>
                 </div>
 
                 <!-- 6. Lời mời -->
@@ -771,15 +766,16 @@
         // Dữ liệu trạng thái mặc định của thiệp
         let cardData = {
             theme: 'girl',
-            nickname: 'Lan Chi',
-            fullname: 'Cherry',
+            nickname: '',
+            fullname: '',
             dad: '',
             mom: '',
-            datetime: '2026-12-23T17:30',
-            lunar: '(Tức ngày 15 tháng 11 năm Bính Ngọ)',
-            venueName: 'Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du',
+            datetime: '',
+            lunar: '',
+            venueName: '',
             venueAddress: '',
-            message: 'Sự hiện diện của Quý khách là niềm vui hạnh phúc và mời quý vị đến chung vui cùng gia đình!',
+            subtitle: '',
+            message: '',
             photoUrl: '/baby.jpg'
         };
 
@@ -826,6 +822,7 @@
             document.getElementById('input-lunar').value = cardData.lunar;
             document.getElementById('input-venue-name').value = cardData.venueName;
             document.getElementById('input-venue-address').value = cardData.venueAddress;
+            document.getElementById('input-subtitle').value = cardData.subtitle || '';
             document.getElementById('input-message').value = cardData.message;
 
             setTheme(cardData.theme, false);
@@ -1089,6 +1086,7 @@
             cardData.lunar = document.getElementById('input-lunar').value.trim();
             cardData.venueName = document.getElementById('input-venue-name').value.trim();
             cardData.venueAddress = document.getElementById('input-venue-address').value.trim();
+            cardData.subtitle = document.getElementById('input-subtitle').value.trim();
             cardData.message = document.getElementById('input-message').value.trim();
 
             renderCardData();
@@ -1141,6 +1139,7 @@
             setText('display-fullname', cardData.fullname);
             setText('display-dad', cardData.dad);
             setText('display-mom', cardData.mom);
+            setText('display-subtitle', cardData.subtitle || 'Bé là\nmay mắn, đáng yêu và luôn được yêu thương!');
             setText('display-message', cardData.message);
             const photo = document.getElementById('display-baby-photo');
             if (photo) photo.src = cardData.photoUrl;

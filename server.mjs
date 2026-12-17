@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { MongoClient } from 'mongodb';
 
 try {
@@ -27,6 +27,8 @@ await mongoClient.connect();
 const mongoDb = mongoClient.db(mongoDbName);
 const wishesCollection = mongoDb.collection('wishes');
 await wishesCollection.createIndex({ card_id: 1, created_at: -1 });
+const settingsCollection = mongoDb.collection('invitation_settings');
+const dataCollection = mongoDb.collection('data');
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
@@ -128,23 +130,14 @@ const defaultSettings = {
   lunar: '(Tức ngày 15 tháng 11 năm Bính Ngọ)',
   venueName: 'Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du',
   venueAddress: '',
+  subtitle: 'Bé là\nmay mắn, đáng yêu và luôn được yêu thương!',
   message: 'Sự hiện diện của Quý khách là niềm vui hạnh phúc và mời quý vị đến chung vui cùng gia đình!',
   photoUrl: '/baby.jpg'
 };
 
-const existing = db.prepare('SELECT id FROM invitation_settings WHERE id = 1').get();
-if (!existing) {
-  db.prepare(`
-    INSERT INTO invitation_settings (
-      id, theme, nickname, fullname, dad, mom, datetime, lunar,
-      venue_name, venue_address, message, photo_url
-    ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    defaultSettings.theme, defaultSettings.nickname, defaultSettings.fullname,
-    defaultSettings.dad, defaultSettings.mom, defaultSettings.datetime,
-    defaultSettings.lunar, defaultSettings.venueName, defaultSettings.venueAddress,
-    defaultSettings.message, defaultSettings.photoUrl
-  );
+const existingDefaultSettings = await settingsCollection.findOne({ _id: 'default' });
+if (!existingDefaultSettings) {
+  await settingsCollection.insertOne({ _id: 'default', ...defaultSettings });
 }
 
 function sendJson(res, status, data) {
@@ -153,6 +146,37 @@ function sendJson(res, status, data) {
     'Cache-Control': 'no-store'
   });
   res.end(JSON.stringify(data));
+}
+
+async function uploadToCloudinary(dataUrl) {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
+  const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
+  if (!cloudName || !apiKey || !apiSecret) {
+    return dataUrl;
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = 'invitation';
+  const signatureBase = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const signature = createHash('sha1').update(signatureBase).digest('hex');
+
+  const form = new FormData();
+  form.append('file', dataUrl);
+  form.append('api_key', apiKey);
+  form.append('timestamp', String(timestamp));
+  form.append('folder', folder);
+  form.append('signature', signature);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+    method: 'POST',
+    body: form
+  });
+  const result = await res.json();
+  if (!res.ok || !result.secure_url) {
+    throw new Error(result?.error?.message || 'Cloudinary upload failed');
+  }
+  return result.secure_url;
 }
 
 async function readJson(req) {
@@ -169,46 +193,59 @@ function getCardId(url) {
   return value && /^[a-zA-Z0-9_-]{1,64}$/.test(value) ? value : 'main';
 }
 
-function ensureCard(cardId, ownerId = null) {
-  if (!ownerId && cardId === 'main') {
+async function ensureCard(cardId, ownerId = null) {
+  if (!ownerId && cardId === 'main' && adminEmail) {
     const admin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
     ownerId = admin ? admin.id : null;
   }
-  const existingCard = db.prepare('SELECT id FROM cards WHERE id = ?').get(cardId);
+  const existingCard = await dataCollection.findOne({ _id: cardId });
   if (existingCard) {
-    if (ownerId) {
-      db.prepare('UPDATE cards SET owner_id = COALESCE(owner_id, ?) WHERE id = ?').run(ownerId, cardId);
+    if (ownerId && !existingCard.owner_id) {
+      await dataCollection.updateOne({ _id: cardId }, { $set: { owner_id: ownerId } });
     }
     return;
   }
 
-  const source = db.prepare(`
-    SELECT theme, nickname, fullname, dad, mom, datetime, lunar,
-           venue_name AS venueName, venue_address AS venueAddress,
-           message, photo_url AS photoUrl
-    FROM invitation_settings WHERE id = 1
-  `).get();
-  db.prepare(`
-    INSERT INTO cards (
-      id, owner_id, theme, nickname, fullname, dad, mom, datetime, lunar,
-      venue_name, venue_address, message, photo_url
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
-    cardId, ownerId, source.theme, source.nickname, source.fullname, source.dad, source.mom,
-    source.datetime, source.lunar, source.venueName, source.venueAddress,
-    source.message, source.photoUrl
-  );
+  const source = (await settingsCollection.findOne({ _id: 'default' })) || defaultSettings;
+  const now = new Date();
+  await dataCollection.insertOne({
+    _id: cardId,
+    owner_id: ownerId,
+    theme: source.theme,
+    nickname: source.nickname,
+    fullname: source.fullname,
+    dad: source.dad,
+    mom: source.mom,
+    datetime: source.datetime,
+    lunar: source.lunar,
+    venueName: source.venueName,
+    venueAddress: source.venueAddress,
+    subtitle: source.subtitle || '',
+    message: source.message,
+    photoUrl: source.photoUrl,
+    created_at: now,
+    updated_at: now
+  });
 }
 
-function getSettings(cardId = 'main') {
-  ensureCard(cardId);
-  const row = db.prepare(`
-    SELECT id AS cardId, theme, nickname, fullname, dad, mom, datetime, lunar,
-           venue_name AS venueName, venue_address AS venueAddress,
-           message, photo_url AS photoUrl
-    FROM cards WHERE id = ?
-  `).get(cardId);
-  return row;
+async function getSettings(cardId = 'main') {
+  await ensureCard(cardId);
+  const doc = await dataCollection.findOne({ _id: cardId });
+  return {
+    cardId: doc._id,
+    theme: doc.theme,
+    nickname: doc.nickname,
+    fullname: doc.fullname,
+    dad: doc.dad,
+    mom: doc.mom,
+    datetime: doc.datetime,
+    lunar: doc.lunar,
+    venueName: doc.venueName,
+    venueAddress: doc.venueAddress,
+    subtitle: doc.subtitle || '',
+    message: doc.message,
+    photoUrl: doc.photoUrl
+  };
 }
 
 function cleanText(value, maxLength) {
@@ -313,7 +350,7 @@ const server = http.createServer(async (req, res) => {
       const cardId = /^[a-zA-Z0-9_-]{1,64}$/.test(cleanText(data.cardId, 64))
         ? cleanText(data.cardId, 64)
         : randomBytes(16).toString('hex');
-      ensureCard(cardId, user.id);
+      await ensureCard(cardId, user.id);
       sendJson(res, 201, { cardId });
       return;
     }
@@ -335,7 +372,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/settings') {
       if (req.method === 'GET') {
         const cardId = getCardId(url);
-        sendJson(res, 200, getSettings(cardId));
+        sendJson(res, 200, await getSettings(cardId));
         return;
       }
       if (req.method === 'PUT') {
@@ -346,28 +383,32 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const cardId = getCardId(url);
-        ensureCard(cardId);
-        db.prepare(`
-          UPDATE cards SET
-            theme = ?, nickname = ?, fullname = ?, dad = ?, mom = ?,
-            datetime = ?, lunar = ?, venue_name = ?, venue_address = ?,
-            message = ?, photo_url = ?, updated_at = datetime('now', 'localtime')
-          WHERE id = ?
-        `).run(
-          cleanText(data.theme, 20) || 'girl',
-          cleanText(data.nickname, 100) || 'Bé Yêu',
-          cleanText(data.fullname, 150) || 'Thiên Thần Nhỏ',
-          cleanText(data.dad, 100) || 'Ba',
-          cleanText(data.mom, 100) || 'Mẹ',
-          cleanText(data.datetime, 100),
-          cleanText(data.lunar, 200),
-          cleanText(data.venueName, 200),
-          cleanText(data.venueAddress, 300),
-          cleanText(data.message, 5000),
-          typeof data.photoUrl === 'string' ? data.photoUrl.slice(0, 15 * 1024 * 1024) : '',
-          cardId
+        await ensureCard(cardId);
+        let photoUrl = typeof data.photoUrl === 'string' ? data.photoUrl.slice(0, 15 * 1024 * 1024) : '';
+        if (photoUrl.startsWith('data:image/')) {
+          photoUrl = await uploadToCloudinary(photoUrl);
+        }
+        await dataCollection.updateOne(
+          { _id: cardId },
+          {
+            $set: {
+              theme: cleanText(data.theme, 20) || 'girl',
+              nickname: cleanText(data.nickname, 100) || 'Bé Yêu',
+              fullname: cleanText(data.fullname, 150) || 'Thiên Thần Nhỏ',
+              dad: cleanText(data.dad, 100) || 'Ba',
+              mom: cleanText(data.mom, 100) || 'Mẹ',
+              datetime: cleanText(data.datetime, 100),
+              lunar: cleanText(data.lunar, 200),
+              venueName: cleanText(data.venueName, 200),
+              venueAddress: cleanText(data.venueAddress, 300),
+              subtitle: cleanText(data.subtitle, 500),
+              message: cleanText(data.message, 5000),
+              photoUrl,
+              updated_at: new Date()
+            }
+          }
         );
-        sendJson(res, 200, getSettings(cardId));
+        sendJson(res, 200, await getSettings(cardId));
         return;
       }
     }
@@ -400,7 +441,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST') {
         const data = await readJson(req);
         const cardId = getCardId(url);
-        ensureCard(cardId);
+        await ensureCard(cardId);
         const name = cleanText(data.name, 150);
         const wish = cleanText(data.wish, 2000);
         const status = cleanText(data.status, 100);
@@ -448,6 +489,7 @@ const server = http.createServer(async (req, res) => {
 
     sendJson(res, 404, { error: 'Không tìm thấy.' });
   } catch (error) {
+    console.error(error);
     const status = error instanceof SyntaxError ? 400 : 500;
     sendJson(res, status, { error: status === 400 ? 'Dữ liệu gửi lên không hợp lệ.' : 'Đã xảy ra lỗi máy chủ.' });
   }
