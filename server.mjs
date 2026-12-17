@@ -105,15 +105,17 @@ try {
   db.exec('ALTER TABLE cards ADD COLUMN owner_id TEXT');
 }
 
-const adminEmail = (process.env.ADMIN_EMAIL || 'admin').toLowerCase();
-const adminPassword = process.env.ADMIN_PASSWORD || 'admin';
-const existingAdmin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
-if (!existingAdmin) {
-  db.prepare('INSERT INTO users (id, email, password_hash, display_name) VALUES (?, ?, ?, ?)')
-    .run(randomUUID(), adminEmail, hashPassword(adminPassword), 'Quản trị viên');
-} else {
-  db.prepare('UPDATE users SET password_hash = ?, display_name = ? WHERE email = ?')
-    .run(hashPassword(adminPassword), 'Quản trị viên', adminEmail);
+const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD;
+if (adminEmail && adminPassword) {
+  const existingAdmin = db.prepare('SELECT id FROM users WHERE email = ?').get(adminEmail);
+  if (!existingAdmin) {
+    db.prepare('INSERT INTO users (id, email, password_hash, display_name) VALUES (?, ?, ?, ?)')
+      .run(randomUUID(), adminEmail, hashPassword(adminPassword), 'Quản trị viên');
+  } else {
+    db.prepare('UPDATE users SET password_hash = ?, display_name = ? WHERE email = ?')
+      .run(hashPassword(adminPassword), 'Quản trị viên', adminEmail);
+  }
 }
 
 const defaultSettings = {
