@@ -1,0 +1,12 @@
+{
+  "name": "invitation-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.1"
+  }
+}

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: invitation-thiep-moi
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: invitation-data
+      mountPath: /var/data
+      sizeGB: 1

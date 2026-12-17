@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiệp Mời Tiệc Đầy Tháng</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts hỗ trợ tiếng Việt mượt mà -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti cho hiệu ứng hoa giấy -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Định nghĩa biến màu chủ đề mặc định (Hồng phấn bé gái) */
+        :root {
+            --bg-main: #fff5f7;
+            --bg-card: #ffffff;
+            --bg-accent: #ffe4e8;
+            --primary: #e11d48;
+            --primary-soft: #fb7185;
+            --text-dark: #4c1d24;
+            --text-muted: #884a54;
+            --border-color: #fecdd3;
+            --envelope-front: #fda4af;
+            --envelope-flap: #fb7185;
+            --envelope-back: #f43f5e;
+        }
+
+        /* Chủ đề Bé Trai (Xanh dương pastel) */
+        [data-theme="boy"] {
+            --bg-main: #f0f9ff;
+            --bg-card: #ffffff;
+            --bg-accent: #e0f2fe;
+            --primary: #0284c7;
+            --primary-soft: #38bdf8;
+            --text-dark: #0c4a6e;
+            --text-muted: #477894;
+            --border-color: #bae6fd;
+            --envelope-front: #7dd3fc;
+            --envelope-flap: #38bdf8;
+            --envelope-back: #0ea5e9;
+        }
+
+        /* Chủ đề Trung Tính (Vàng kem ấm áp) */
+        [data-theme="neutral"] {
+            --bg-main: #fffbeb;
+            --bg-card: #ffffff;
+            --bg-accent: #fef3c7;
+            --primary: #d97706;
+            --primary-soft: #fbbf24;
+            --text-dark: #78350f;
+            --text-muted: #925c28;
+            --border-color: #fde68a;
+            --envelope-front: #fcd34d;
+            --envelope-flap: #fbbf24;
+            --envelope-back: #f59e0b;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background:
+                radial-gradient(circle at 14% 18%, rgba(255,255,255,.95) 0 70px, transparent 71px),
+                radial-gradient(circle at 86% 12%, rgba(255,196,211,.75) 0 110px, transparent 111px),
+                radial-gradient(circle at 82% 82%, rgba(255,255,255,.65) 0 150px, transparent 151px),
+                linear-gradient(135deg, #fff7f9 0%, #ffdfe7 48%, #fff5f7 100%);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            backdrop-filter: blur(18px) saturate(135%);
+            -webkit-backdrop-filter: blur(18px) saturate(135%);
+            pointer-events: none;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Các lớp tiện ích dùng biến CSS */
+        .theme-bg-main { background-color: var(--bg-main); }
+        .theme-bg-card { background-color: var(--bg-card); }
+        .theme-bg-accent { background-color: var(--bg-accent); }
+        .theme-primary-bg { background-color: var(--primary); }
+        .theme-primary-soft-bg { background-color: var(--primary-soft); }
+        .theme-primary-text { color: var(--primary); }
+        .theme-text-dark { color: var(--text-dark); }
+        .theme-text-muted { color: var(--text-muted); }
+        .theme-border { border-color: var(--border-color); }
+
+        /* Hiệu ứng Phong bì 3D */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            background-color: var(--envelope-back);
+            border-radius: 12px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.15);
+            transition: transform 0.6s ease;
+            cursor: pointer;
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 380px;
+                height: 250px;
+            }
+        }
+
+        .envelope:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Tấm thiệp bên trong phong bì */
+        .envelope-letter {
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+            right: 15px;
+            height: 85%;
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s;
+            z-index: 2;
+        }
+
+        /* Nắp trên phong bì */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 125px solid var(--envelope-flap);
+            transform-origin: top;
+            transition: transform 0.6s ease, z-index 0.2s ease 0.3s;
+            z-index: 4;
+            border-radius: 12px 12px 0 0;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-flap {
+                border-left-width: 190px;
+                border-right-width: 190px;
+                border-top-width: 140px;
+            }
+        }
+
+        /* Túi trước phong bì */
+        .envelope-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid var(--envelope-front);
+            border-right: 160px solid var(--envelope-front);
+            border-bottom: 115px solid var(--envelope-front);
+            border-top: 105px solid transparent;
+            border-radius: 0 0 12px 12px;
+            z-index: 3;
+            filter: brightness(1.03);
+        }
+
+        @media (min-width: 640px) {
+            .envelope-pocket {
+                border-left-width: 190px;
+                border-right-width: 190px;
+                border-bottom-width: 130px;
+                border-top-width: 120px;
+            }
+        }
+
+        /* Con dấu sáp trái tim */
+        .wax-seal {
+            position: absolute;
+            top: 95px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 52px;
+            height: 52px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 0 0 3px rgba(255,255,255,0.3);
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            animation: pulse-seal 2s infinite;
+        }
+
+        @media (min-width: 640px) {
+            .wax-seal {
+                top: 110px;
+            }
+        }
+
+        @keyframes pulse-seal {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.08); }
+        }
+
+        /* Trạng thái mở phong bì */
+        .envelope.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope.open .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+            pointer-events: none;
+        }
+
+        .envelope.open .envelope-letter {
+            transform: translateY(-90px);
+        }
+
+        /* Hiệu ứng bóng bay bay lơ lửng */
+        .balloon {
+            position: fixed;
+            bottom: -120px;
+            border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            opacity: 0.75;
+            z-index: 40;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+        }
+
+        .balloon::after {
+            content: "";
+            position: absolute;
+            bottom: -24px;
+            left: 50%;
+            width: 1px;
+            height: 24px;
+            background: rgba(150, 150, 150, 0.5);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.85;
+            }
+            50% {
+                transform: translateY(-55vh) rotate(6deg);
+            }
+            100% {
+                transform: translateY(-120vh) rotate(-6deg);
+                opacity: 0;
+            }
+        }
+
+        /* Hiệu ứng xuất hiện mượt mà */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 9999px;
+        }
+
+        .cherry-card {
+            position: relative;
+            border: 1px solid rgba(255,255,255,.82);
+            border-radius: 26px;
+            background:
+                radial-gradient(circle at 8% 12%, rgba(231,61,91,.12) 0 4px, transparent 5px),
+                linear-gradient(135deg, rgba(255,255,255,.78), rgba(255,237,241,.62));
+            box-shadow:
+                0 24px 50px rgba(178,61,87,.16),
+                inset 0 1px 0 rgba(255,255,255,.9);
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            color: #7a2031;
+        }
+        .poster-top {
+            position: relative;
+            min-height: 300px;
+            padding: 28px 18px 12px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,220,228,.22));
+            border-radius: 26px 26px 0 0;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .poster-photo {
+            width: 230px;
+            height: 230px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            border: 8px solid rgba(255,255,255,.92);
+            box-shadow: 0 12px 24px rgba(196,49,82,.16);
+            object-fit: cover;
+        }
+        .poster-title {
+            color: #ef3f63;
+            text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(240,89,113,.14);
+            line-height: 1.05;
+        }
+        .poster-name {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 30px 7px;
+            border: 3px solid #f17c94;
+            border-radius: 999px;
+            background: #fff;
+            color: #e83d60;
+            box-shadow: 0 4px 0 #ffd4dc;
+        }
+        .info-strip {
+            border-top: 2px dashed rgba(228,74,105,.28);
+            border-bottom: 2px dashed rgba(228,74,105,.28);
+            background: rgba(255,255,255,.48);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .ribbon-border {
+            border: 1px solid rgba(255,255,255,.78);
+            border-radius: 18px;
+            background: rgba(255,255,255,.48) !important;
+            box-shadow:
+                0 10px 24px rgba(215,83,110,.10),
+                inset 0 1px 0 rgba(255,255,255,.88);
+            backdrop-filter: blur(16px) saturate(140%);
+            -webkit-backdrop-filter: blur(16px) saturate(140%);
+        }
+        @media (max-width: 480px) {
+            .poster-photo { width: 190px; height: 190px; }
+        }
+
+        .glass-panel {
+            background: rgba(255,255,255,.46);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow:
+                0 16px 36px rgba(178,61,87,.12),
+                inset 0 1px 0 rgba(255,255,255,.88);
+            backdrop-filter: blur(18px) saturate(145%);
+            -webkit-backdrop-filter: blur(18px) saturate(145%);
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-pink-200" data-theme="girl">
+
+    <!-- Thông báo Toast (Thay thế cho alert) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-11/12 max-w-sm"></div>
+
+    <!-- MÀN HÌNH 1: PHONG BÌ MỞ THIỆP -->
+    <div id="envelope-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-4 theme-bg-main glass-panel transition-opacity duration-700">
+        <!-- Họa tiết trang trí nền nhẹ nhàng -->
+        <div class="absolute top-10 left-8 opacity-20 animate-bounce" style="animation-duration: 3s;">
+            <i data-lucide="sparkles" class="w-10 h-10 theme-primary-text"></i>
+        </div>
+        <div class="absolute bottom-14 right-10 opacity-20 animate-bounce" style="animation-duration: 4s;">
+            <i data-lucide="heart" class="w-12 h-12 theme-primary-text"></i>
+        </div>
+
+        <div class="text-center mb-8 fade-in-up">
+            <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest theme-bg-accent theme-primary-text mb-3 shadow-sm">
+                Trân Trọng Kính Mời
+            </span>
+            <h1 class="font-script text-4xl sm:text-5xl theme-primary-text font-bold">
+                Tiệc Đầy Tháng
+            </h1>
+            <p class="text-sm theme-text-muted mt-2 font-medium">
+                Gia đình nhỏ hân hoan đón chào thiên thần nhỏ tròn 1 tháng tuổi
+            </p>
+        </div>
+
+        <!-- Phong bì tương tác -->
+        <div class="envelope-wrapper my-4">
+            <div id="envelope" class="envelope" onclick="openInvitation()">
+                <div class="envelope-flap"></div>
+                <div class="wax-seal">
+                    <i data-lucide="heart" class="w-6 h-6 fill-current"></i>
+                </div>
+                <div class="envelope-letter flex flex-col items-center justify-center border theme-border">
+                    <p class="text-xs uppercase tracking-wider theme-text-muted font-semibold">Mừng đầy tháng bé</p>
+                    <p id="env-baby-nickname" class="font-script text-3xl theme-primary-text font-bold mt-1">Bé Bông</p>
+                    <p id="env-baby-fullname" class="text-xs font-semibold theme-text-dark mt-0.5">Nguyễn Ngọc Bảo An</p>
+                </div>
+                <div class="envelope-pocket"></div>
+            </div>
+        </div>
+
+        <button onclick="openInvitation()" class="mt-8 px-6 py-3 rounded-full theme-primary-bg text-white font-semibold text-sm shadow-lg hover:opacity-95 active:scale-95 transition flex items-center gap-2">
+            <i data-lucide="mail-open" class="w-4 h-4"></i>
+            <span>Chạm để mở thiệp mời</span>
+        </button>
+
+        <!-- Nút mở nhanh bảng chỉnh sửa ngay từ ngoài -->
+        <button onclick="openInvitation(true)" class="mt-4 text-xs font-semibold theme-text-muted hover:underline flex items-center gap-1">
+            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+            <span>Bạn là chủ tiệc? Tùy chỉnh thiệp ngay</span>
+        </button>
+    </div>
+
+    <!-- MÀN HÌNH 2: NỘI DUNG THIỆP MỜI CHÍNH -->
+    <main id="invitation-content" class="hidden max-w-xl mx-auto px-4 pt-6 pb-28">
+        
+        <!-- Thanh công cụ nổi phía trên -->
+        <div class="flex items-center justify-between gap-2 mb-6 glass-panel p-2.5 rounded-2xl sticky top-3 z-20">
+            <button onclick="replayEnvelope()" class="p-2 rounded-xl theme-bg-accent theme-primary-text hover:opacity-80 transition text-xs font-semibold flex items-center gap-1.5" title="Xem lại phong bì">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Phong bì</span>
+            </button>
+            
+            <div class="flex items-center gap-2">
+                <button onclick="triggerCelebration()" class="p-2 rounded-xl theme-bg-accent theme-primary-text hover:opacity-80 transition text-xs font-semibold flex items-center gap-1.5" title="Thả bóng bay & hoa giấy">
+                    <i data-lucide="party-popper" class="w-4 h-4"></i>
+                    <span>Tung hoa</span>
+                </button>
+                <button id="customize-button" onclick="handleCustomizeClick()" class="px-3.5 py-2 rounded-xl theme-primary-bg text-white hover:opacity-90 transition text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <i id="customize-button-icon" data-lucide="user" class="w-4 h-4"></i>
+                    <span id="customize-button-label">Đăng nhập & Tùy chỉnh</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- THẺ THIỆP CHÍNH -->
+        <article class="cherry-card shadow-xl overflow-hidden fade-in-up">
+            
+            <!-- Header theo phong cách thiệp poster -->
+            <div class="poster-top">
+                <div class="absolute top-3 left-4 text-3xl">🍒👑</div>
+                <div class="absolute top-3 right-4 text-3xl">🎀</div>
+                <img id="display-baby-photo"
+                     src="/baby.jpg"
+                     onerror="this.src='/baby.jpg'"
+                     alt="Ảnh bé yêu"
+                     class="poster-photo">
+                <p class="text-sm font-bold theme-text-dark">Thiệp Mời</p>
+                <p class="text-xs mt-1 theme-text-muted">Trân trọng kính mời:</p>
+                <p class="poster-title font-script text-4xl sm:text-5xl font-bold mt-2">Cùng dự buổi tiệc<br>Đầy Tháng</p>
+                <p class="poster-name text-lg sm:text-xl font-script font-bold">
+                    <span id="display-nickname">Lan Chi</span> - <span id="display-fullname">Cherry</span>
+                </p>
+            </div>
+
+            <div class="info-strip mx-0 px-5 py-5 text-center">
+                <p class="text-xs sm:text-sm font-bold leading-relaxed">
+                    Bé là <strong>Nguyệt Đỏ</strong><br>
+                    mày mắn, đáng yêu và luôn được yêu thương!
+                </p>
+                <p id="display-message" class="sr-only"></p>
+            </div>
+
+            <div class="px-5 sm:px-8 py-6 space-y-4">
+                <div class="ribbon-border bg-white/70 p-4 flex items-start gap-3">
+                    <div class="w-10 h-10 shrink-0 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-extrabold text-pink-600">Thời gian:</p>
+                        <p id="display-time-text" class="text-sm font-bold mt-1">17:30 Thứ Tư, ngày 23 tháng 12 năm 2026</p>
+                        <p id="display-lunar-text" class="text-xs mt-1 theme-text-muted">(Tức ngày 15 tháng 11 năm Bính Ngọ)</p>
+                    </div>
+                </div>
+
+                <div class="ribbon-border bg-white/70 p-4 flex items-start gap-3">
+                    <div class="w-10 h-10 shrink-0 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center">
+                        <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-extrabold text-pink-600">Địa điểm:</p>
+                        <p id="display-venue-name" class="text-sm font-bold mt-1">Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du</p>
+                        <p id="display-venue-address" class="text-xs mt-1 theme-text-muted"></p>
+                        <a id="display-map-link" href="https://maps.google.com" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex mt-3 text-xs font-bold text-pink-600 underline">
+                            Xem chỉ đường
+                        </a>
+                    </div>
+                </div>
+
+                <p class="text-center text-sm italic theme-text-muted px-2">
+                    Sự hiện diện của Quý khách là niềm vui hạnh phúc và mời quý vị đến chung vui cùng gia đình!
+                </p>
+            </div>
+
+            <!-- PHẦN XÁC NHẬN THAM DỰ (RSVP) & GỬI LỜI CHÚC -->
+            <div class="px-6 sm:px-10 py-8 theme-bg-accent/40 border-t theme-border">
+                <div class="text-center mb-6">
+                    <h4 class="font-script text-3xl theme-primary-text">Xác Nhận Tham Dự & Gửi Lời Chúc</h4>
+                    <p class="text-xs theme-text-muted mt-1">Sự hiện diện và lời chúc của bạn là món quà quý giá nhất với bé</p>
+                </div>
+
+                <form id="rsvp-form" onsubmit="handleGuestSubmit(event)" class="space-y-4 glass-panel p-5 rounded-2xl">
+                    <div>
+                        <label class="block text-xs font-bold theme-text-dark mb-1.5">Tên của bạn / Gia đình *</label>
+                        <input type="text" id="guest-name" required placeholder="VD: Cô Lan, Gia đình chú Hùng..." 
+                               class="w-full px-3.5 py-2.5 rounded-xl border theme-border text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold theme-text-dark mb-1.5">Bạn sẽ đến chung vui cùng bé chứ?</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="attendance" value="Sẽ tham dự" checked class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border theme-border text-center text-xs font-bold peer-checked:theme-primary-bg peer-checked:text-white transition">
+                                    🎉 Chắc chắn tham dự
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="attendance" value="Gửi lời chúc từ xa" class="peer sr-only">
+                                <div class="p-2.5 rounded-xl border theme-border text-center text-xs font-bold peer-checked:theme-primary-bg peer-checked:text-white transition">
+                                    💌 Gửi lời chúc từ xa
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="guest-count-wrapper">
+                        <label class="block text-xs font-bold theme-text-dark mb-1.5">Số người tham dự</label>
+                        <select id="guest-count" class="w-full px-3.5 py-2.5 rounded-xl border theme-border text-sm bg-white focus:outline-none">
+                            <option value="1 người">1 người</option>
+                            <option value="2 người" selected>2 người (Gia đình nhỏ)</option>
+                            <option value="3 người">3 người</option>
+                            <option value="4 người trở lên">4 người trở lên</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold theme-text-dark mb-1.5">Lời chúc gửi tới bé yêu *</label>
+                        <textarea id="guest-wish" rows="3" required placeholder="Chúc con hay ăn chóng lớn, một đời bình an và hạnh phúc..." 
+                                  class="w-full px-3.5 py-2.5 rounded-xl border theme-border text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl theme-primary-bg text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Gửi Xác Nhận & Lời Chúc</span>
+                    </button>
+                </form>
+
+                <!-- Sổ Lưu Bút / Bảng Lời Chúc -->
+                <div class="mt-8">
+                    <div class="flex items-center justify-between mb-3">
+                        <h5 class="text-sm font-bold theme-text-dark flex items-center gap-1.5">
+                            <i data-lucide="message-square-heart" class="w-4 h-4 theme-primary-text"></i>
+                            <span>Sổ Lưu Bút Chúc Mừng (<span id="wishes-count">3</span>)</span>
+                        </h5>
+                    </div>
+                    
+                    <div id="wishes-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                        <!-- Lời chúc sẽ được render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Chia sẻ thiệp -->
+            <div class="p-6 text-center bg-white border-t theme-border">
+                <p class="text-xs theme-text-muted mb-3">Chia sẻ thiệp mời này đến người thân & bạn bè</p>
+                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                    <button onclick="copyInvitationText()" class="px-4 py-2.5 rounded-xl theme-bg-accent theme-primary-text text-xs font-bold hover:opacity-80 transition flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                        <span>Sao chép lời mời</span>
+                    </button>
+                    <button onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl theme-primary-bg text-white text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="link" class="w-4 h-4"></i>
+                        <span>Tạo & Sao chép Link thiệp</span>
+                    </button>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- MODAL ĐĂNG NHẬP QUẢN TRỊ -->
+    <div id="account-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="glass-panel w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-6 animate-slide-up">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <p class="text-xs font-bold text-pink-600 uppercase tracking-wider">Tài khoản chủ thiệp</p>
+                    <h3 class="text-xl font-bold text-gray-800 mt-1">Đăng nhập quản trị</h3>
+                </div>
+                <button onclick="closeAccountModal()" class="p-2 rounded-full bg-white/70 text-gray-500 hover:bg-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="account-logged-out">
+                <div class="mb-4 px-3 py-2 rounded-xl bg-pink-50 text-pink-700 text-xs font-bold text-center">Chỉ quản trị viên được chỉnh sửa thiệp</div>
+                <form onsubmit="submitAccount(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Tên đăng nhập</label>
+                        <input id="account-email" type="text" required maxlength="180" class="w-full px-3.5 py-3 rounded-xl border border-white/80 bg-white/75 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" placeholder="admin">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Mật khẩu</label>
+                        <input id="account-password" type="password" required minlength="5" class="w-full px-3.5 py-3 rounded-xl border border-white/80 bg-white/75 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300" placeholder="admin">
+                    </div>
+                    <button id="account-submit" type="submit" class="w-full py-3 rounded-xl theme-primary-bg text-white text-sm font-bold shadow-lg">Đăng nhập</button>
+                </form>
+            </div>
+
+            <div id="account-logged-in" class="hidden">
+                <div class="rounded-2xl bg-white/65 p-4 mb-4">
+                    <p class="text-xs text-gray-500">Đang đăng nhập</p>
+                    <p id="account-name" class="font-bold text-gray-800 mt-1"></p>
+                </div>
+                <button onclick="logoutAccount()" class="w-full py-3 rounded-xl bg-white/75 border border-white text-gray-700 text-sm font-bold">Đăng xuất</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỈNH SỬA THÔNG TIN THIỆP (CUSTOMIZE DRAWER/MODAL) -->
+    <div id="customize-modal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/80">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5 theme-primary-text"></i>
+                    <h3 class="font-bold text-base text-gray-800">Tùy Chỉnh Thông Tin Thiệp</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="logoutAccount()" class="px-3 py-2 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Đăng xuất</span>
+                    </button>
+                    <button onclick="toggleCustomizeModal(false)" class="p-2 rounded-full hover:bg-gray-200 text-gray-500 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body Modal (Form nhập liệu) -->
+            <div class="p-6 overflow-y-auto space-y-5 text-gray-700">
+                
+                <!-- 1. Chọn tông màu chủ đề -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">1. Tông màu chủ đạo</label>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button type="button" onclick="setTheme('girl')" id="btn-theme-girl" class="theme-btn p-2.5 rounded-xl border-2 border-pink-400 bg-pink-50 text-pink-700 text-xs font-bold flex flex-col items-center gap-1">
+                            <span class="w-5 h-5 rounded-full bg-pink-500 inline-block"></span>
+                            <span>Hồng Bé Gái</span>
+                        </button>
+                        <button type="button" onclick="setTheme('boy')" id="btn-theme-boy" class="theme-btn p-2.5 rounded-xl border border-gray-200 bg-sky-50 text-sky-700 text-xs font-bold flex flex-col items-center gap-1">
+                            <span class="w-5 h-5 rounded-full bg-sky-500 inline-block"></span>
+                            <span>Xanh Bé Trai</span>
+                        </button>
+                        <button type="button" onclick="setTheme('neutral')" id="btn-theme-neutral" class="theme-btn p-2.5 rounded-xl border border-gray-200 bg-amber-50 text-amber-700 text-xs font-bold flex flex-col items-center gap-1">
+                            <span class="w-5 h-5 rounded-full bg-amber-500 inline-block"></span>
+                            <span>Vàng Trung Tính</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Tải ảnh bé lên -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">2. Ảnh đại diện của bé</label>
+                    <div class="flex items-center gap-4">
+                        <img id="edit-photo-preview" src="/baby.jpg" class="w-16 h-16 rounded-full object-cover border-2 border-gray-200">
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition flex items-center gap-2">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Chọn ảnh từ máy</span>
+                            <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. Thông tin bé & bố mẹ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Tên ở nhà (Biệt danh)</label>
+                        <input type="text" id="input-nickname" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="Lan Chi">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Họ và tên khai sinh</label>
+                        <input type="text" id="input-fullname" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="Cherry">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Tên Ba</label>
+                        <input type="text" id="input-dad" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Tên Mẹ</label>
+                        <input type="text" id="input-mom" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
+                    </div>
+                </div>
+
+                <!-- 4. Thời gian tổ chức -->
+                <div class="space-y-3 pt-2 border-t border-gray-100">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500">3. Thời gian & Đếm ngược</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Ngày giờ tiệc (cho đồng hồ đếm ngược)</label>
+                            <input type="datetime-local" id="input-datetime" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="2026-12-23T17:30">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Ngày Âm Lịch (tùy chọn)</label>
+                            <input type="text" id="input-lunar" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="(Tức ngày 15 tháng 11 năm Bính Ngọ)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Địa điểm tổ chức -->
+                <div class="space-y-3 pt-2 border-t border-gray-100">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500">4. Địa điểm tổ chức</label>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Tên nhà hàng / Tư gia</label>
+                        <input type="text" id="input-venue-name" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Địa chỉ chi tiết</label>
+                        <input type="text" id="input-venue-address" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm" value="">
+                    </div>
+                </div>
+
+                <!-- 6. Lời mời -->
+                <div class="pt-2 border-t border-gray-100">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">5. Lời mời / Lời ngỏ</label>
+                    <textarea id="input-message" rows="4" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm">Sự hiện diện của Quý khách là niềm vui hạnh phúc và mời quý vị đến chung vui cùng gia đình!</textarea>
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+                <button onclick="toggleCustomizeModal(false)" class="px-4 py-2.5 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-200 transition">
+                    Đóng
+                </button>
+                <button onclick="saveCustomization()" class="px-6 py-2.5 rounded-xl theme-primary-bg text-white text-xs font-bold shadow hover:opacity-95 transition">
+                    Áp Dụng Thay Đổi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Khởi tạo biểu tượng Lucide
+        lucide.createIcons();
+
+        // Dữ liệu trạng thái mặc định của thiệp
+        let cardData = {
+            theme: 'girl',
+            nickname: 'Lan Chi',
+            fullname: 'Cherry',
+            dad: '',
+            mom: '',
+            datetime: '2026-12-23T17:30',
+            lunar: '(Tức ngày 15 tháng 11 năm Bính Ngọ)',
+            venueName: 'Tại Tư Gia Khu Ga Lùm - TDP Lũng Giang - Phường Tiền Du',
+            venueAddress: '',
+            message: 'Sự hiện diện của Quý khách là niềm vui hạnh phúc và mời quý vị đến chung vui cùng gia đình!',
+            photoUrl: '/baby.jpg'
+        };
+
+        // Danh sách lời chúc mẫu ban đầu
+        let wishesList = [];
+        let currentCardId = 'main';
+        let currentUser = null;
+
+        let countdownInterval;
+
+        // 1. Đọc dữ liệu từ URL (nếu người dùng mở link được chia sẻ)
+        async function loadFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            currentCardId = params.get('card') || 'main';
+
+            try {
+                const response = await fetch(`/api/settings?card=${encodeURIComponent(currentCardId)}`);
+                if (response.ok) {
+                    const saved = await response.json();
+                    Object.assign(cardData, saved);
+                    currentCardId = saved.cardId || currentCardId;
+                }
+            } catch (error) {
+                console.error('Không thể tải thông tin thiệp:', error);
+            }
+
+            if (params.has('n')) cardData.nickname = params.get('n');
+            if (params.has('f')) cardData.fullname = params.get('f');
+            if (params.has('d')) cardData.dad = params.get('d');
+            if (params.has('m')) cardData.mom = params.get('m');
+            if (params.has('dt')) cardData.datetime = params.get('dt');
+            if (params.has('l')) cardData.lunar = params.get('l');
+            if (params.has('vn')) cardData.venueName = params.get('vn');
+            if (params.has('va')) cardData.venueAddress = params.get('va');
+            if (params.has('msg')) cardData.message = params.get('msg');
+            if (params.has('t')) cardData.theme = params.get('t');
+
+            // Đồng bộ vào form chỉnh sửa
+            document.getElementById('input-nickname').value = cardData.nickname;
+            document.getElementById('input-fullname').value = cardData.fullname;
+            document.getElementById('input-dad').value = cardData.dad;
+            document.getElementById('input-mom').value = cardData.mom;
+            document.getElementById('input-datetime').value = cardData.datetime;
+            document.getElementById('input-lunar').value = cardData.lunar;
+            document.getElementById('input-venue-name').value = cardData.venueName;
+            document.getElementById('input-venue-address').value = cardData.venueAddress;
+            document.getElementById('input-message').value = cardData.message;
+
+            setTheme(cardData.theme, false);
+            renderCardData();
+        }
+
+        // 2. Hiển thị thông báo Toast thay thế alert()
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-gray-900 text-white' : 'bg-red-600 text-white';
+            
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-300 transform translate-y-[-10px] opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-[-10px]', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openAccountModal() {
+            document.getElementById('account-modal').classList.remove('hidden');
+            updateAccountUI();
+        }
+
+        function closeAccountModal() {
+            document.getElementById('account-modal').classList.add('hidden');
+        }
+
+        function handleCustomizeClick() {
+            if (currentUser) {
+                toggleCustomizeModal(true);
+            } else {
+                openAccountModal();
+            }
+        }
+
+        function updateAccountUI() {
+            const loggedOut = document.getElementById('account-logged-out');
+            const loggedIn = document.getElementById('account-logged-in');
+            const customizeButton = document.getElementById('customize-button');
+            const customizeIcon = document.getElementById('customize-button-icon');
+            const customizeLabel = document.getElementById('customize-button-label');
+            if (currentUser) {
+                loggedOut.classList.add('hidden');
+                loggedIn.classList.remove('hidden');
+                document.getElementById('account-name').textContent = currentUser.displayName || 'Quản trị viên';
+                customizeIcon.setAttribute('data-lucide', 'sliders-horizontal');
+                customizeLabel.textContent = 'Tùy chỉnh thiệp';
+            } else {
+                loggedOut.classList.remove('hidden');
+                loggedIn.classList.add('hidden');
+                customizeIcon.setAttribute('data-lucide', 'user');
+                customizeLabel.textContent = 'Đăng nhập & Tùy chỉnh';
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        async function submitAccount(event) {
+            event.preventDefault();
+            const submit = document.getElementById('account-submit');
+            submit.disabled = true;
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('account-email').value.trim(),
+                        password: document.getElementById('account-password').value
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Đăng nhập thất bại.');
+                currentUser = data;
+                updateAccountUI();
+                closeAccountModal();
+                showToast('Đăng nhập quản trị thành công!');
+                toggleCustomizeModal(true);
+            } catch (error) {
+                showToast(error.message, 'error');
+            } finally {
+                submit.disabled = false;
+            }
+        }
+
+        async function logoutAccount() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            currentUser = null;
+            updateAccountUI();
+            closeAccountModal();
+            toggleCustomizeModal(false);
+            showToast('Đã đăng xuất.');
+        }
+
+        async function loadAccount() {
+            try {
+                const response = await fetch('/api/auth/me');
+                currentUser = response.ok ? await response.json() : null;
+            } catch {
+                currentUser = null;
+            }
+            updateAccountUI();
+        }
+
+        // 3. Mở phong bì & chuyển sang thiệp chính
+        function openInvitation(openEditor = false) {
+            const envelope = document.getElementById('envelope');
+            const envScreen = document.getElementById('envelope-screen');
+            const mainContent = document.getElementById('invitation-content');
+
+            envelope.classList.add('open');
+            triggerCelebration();
+
+            setTimeout(() => {
+                envScreen.style.opacity = '0';
+                setTimeout(() => {
+                    envScreen.classList.add('hidden');
+                    mainContent.classList.remove('hidden');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    if (openEditor) {
+                        toggleCustomizeModal(true);
+                    }
+                }, 600);
+            }, 750);
+        }
+
+        // Xem lại hiệu ứng phong bì
+        function replayEnvelope() {
+            const envelope = document.getElementById('envelope');
+            const envScreen = document.getElementById('envelope-screen');
+            const mainContent = document.getElementById('invitation-content');
+
+            envelope.classList.remove('open');
+            mainContent.classList.add('hidden');
+            envScreen.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                envScreen.style.opacity = '1';
+            });
+        }
+
+        // 4. Hiệu ứng Bóng bay & Hoa giấy (Confetti)
+        function triggerCelebration() {
+            // Bắn hoa giấy
+            if (typeof confetti === 'function') {
+                const colors = cardData.theme === 'girl' 
+                    ? ['#fb7185', '#f43f5e', '#fda4af', '#fde047'] 
+                    : cardData.theme === 'boy' 
+                    ? ['#38bdf8', '#0284c7', '#bae6fd', '#fde047'] 
+                    : ['#fbbf24', '#d97706', '#fde68a', '#fb7185'];
+
+                confetti({
+                    particleCount: 65,
+                    spread: 70,
+                    origin: { y: 0.65 },
+                    colors: colors
+                });
+            }
+
+            // Thả bóng bay pastel bay lên
+            const balloonColors = cardData.theme === 'girl'
+                ? ['#fda4af', '#fb7185', '#fecdd3', '#fbcfe8']
+                : cardData.theme === 'boy'
+                ? ['#7dd3fc', '#38bdf8', '#bae6fd', '#a5f3fc']
+                : ['#fcd34d', '#fbbf24', '#fde68a', '#fed7aa'];
+
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    const balloon = document.createElement('div');
+                    balloon.className = 'balloon';
+                    const size = Math.floor(Math.random() * 24) + 34; // 34px - 58px
+                    const left = Math.floor(Math.random() * 90) + 5; // 5% - 95%
+                    const duration = (Math.random() * 3 + 4.5).toFixed(1); // 4.5s - 7.5s
+                    const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+
+                    balloon.style.width = `${size}px`;
+                    balloon.style.height = `${size * 1.2}px`;
+                    balloon.style.left = `${left}vw`;
+                    balloon.style.backgroundColor = color;
+                    balloon.style.animationDuration = `${duration}s`;
+
+                    document.body.appendChild(balloon);
+                    setTimeout(() => balloon.remove(), duration * 1000);
+                }, i * 250);
+            }
+        }
+
+        // 5. Đổi tông màu chủ đạo
+        function setTheme(themeName, notify = false) {
+            cardData.theme = themeName;
+            document.body.setAttribute('data-theme', themeName);
+
+            // Cập nhật viền nút chọn trong Modal
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-pink-400', 'border-sky-400', 'border-amber-400');
+                btn.classList.add('border', 'border-gray-200');
+            });
+
+            const activeBtn = document.getElementById(`btn-theme-${themeName}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border', 'border-gray-200');
+                activeBtn.classList.add('border-2');
+                if (themeName === 'girl') activeBtn.classList.add('border-pink-400');
+                if (themeName === 'boy') activeBtn.classList.add('border-sky-400');
+                if (themeName === 'neutral') activeBtn.classList.add('border-amber-400');
+            }
+
+            if (notify) {
+                showToast('Đã đổi tông màu chủ đạo!');
+            }
+        }
+
+        // 6. Tải ảnh bé từ thiết bị (Preview ngay lập tức)
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Vui lòng chọn tệp hình ảnh hợp lệ!', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                cardData.photoUrl = e.target.result;
+                document.getElementById('edit-photo-preview').src = cardData.photoUrl;
+                document.getElementById('display-baby-photo').src = cardData.photoUrl;
+                showToast('Đã tải ảnh bé lên thành công!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 7. Mở/Đóng Modal chỉnh sửa
+        function toggleCustomizeModal(show) {
+            const modal = document.getElementById('customize-modal');
+            if (show) {
+                if (!currentUser) {
+                    openAccountModal();
+                    showToast('Vui lòng đăng nhập tài khoản quản trị!', 'error');
+                    return;
+                }
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Lưu thông tin từ Modal vào thiệp
+        async function saveCustomization() {
+            cardData.nickname = document.getElementById('input-nickname').value.trim() || 'Bé Yêu';
+            cardData.fullname = document.getElementById('input-fullname').value.trim() || 'Thiên Thần Nhỏ';
+            cardData.dad = document.getElementById('input-dad').value.trim() || 'Ba';
+            cardData.mom = document.getElementById('input-mom').value.trim() || 'Mẹ';
+            cardData.datetime = document.getElementById('input-datetime').value;
+            cardData.lunar = document.getElementById('input-lunar').value.trim();
+            cardData.venueName = document.getElementById('input-venue-name').value.trim();
+            cardData.venueAddress = document.getElementById('input-venue-address').value.trim();
+            cardData.message = document.getElementById('input-message').value.trim();
+
+            renderCardData();
+            toggleCustomizeModal(false);
+            triggerCelebration();
+
+            try {
+                const response = await fetch(`/api/settings?card=${encodeURIComponent(currentCardId)}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cardData)
+                });
+                if (!response.ok) throw new Error('Save failed');
+                showToast('✨ Đã lưu và cập nhật thông tin thiệp mời!');
+            } catch (error) {
+                showToast('Không thể lưu dữ liệu lên máy chủ!', 'error');
+            }
+        }
+
+        // Định dạng ngày giờ tiếng Việt đẹp mắt
+        function formatVietnameseDateTime(dtString) {
+            if (!dtString) return '11:30 - Chủ Nhật, 20/12/2026';
+            const date = new Date(dtString);
+            if (isNaN(date.getTime())) return dtString;
+
+            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const dayName = days[date.getDay()];
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+
+            return `${hours}:${minutes} - ${dayName}, ${day}/${month}/${year}`;
+        }
+
+        // Render dữ liệu lên giao diện thiệp & phong bì
+        function renderCardData() {
+            const setText = (id, value) => {
+                const element = document.getElementById(id);
+                if (element) element.textContent = value;
+            };
+
+            // Phong bì
+            setText('env-baby-nickname', cardData.nickname);
+            setText('env-baby-fullname', cardData.fullname);
+
+            // Thiệp chính
+            setText('display-nickname', cardData.nickname);
+            setText('display-fullname', cardData.fullname);
+            setText('display-dad', cardData.dad);
+            setText('display-mom', cardData.mom);
+            setText('display-message', cardData.message);
+            const photo = document.getElementById('display-baby-photo');
+            if (photo) photo.src = cardData.photoUrl;
+
+            // Thời gian & Địa điểm
+            setText('display-time-text', formatVietnameseDateTime(cardData.datetime));
+            setText('display-lunar-text', cardData.lunar);
+            setText('display-venue-name', cardData.venueName);
+            setText('display-venue-address', cardData.venueAddress);
+
+            // Cập nhật link Google Maps tự động theo địa chỉ
+            const mapQuery = encodeURIComponent(`${cardData.venueName} ${cardData.venueAddress}`);
+            const mapLink = document.getElementById('display-map-link');
+            if (mapLink) mapLink.href = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+
+            // Khởi động lại đồng hồ đếm ngược
+            startCountdown();
+        }
+
+        // 8. Đồng hồ đếm ngược
+        function startCountdown() {
+            if (countdownInterval) clearInterval(countdownInterval);
+
+            function updateTimer() {
+                const target = new Date(cardData.datetime).getTime();
+                const now = new Date().getTime();
+                const diff = target - now;
+                const setCountdown = (id, value) => {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = value;
+                };
+
+                if (isNaN(target) || diff <= 0) {
+                    setCountdown('cd-days', '00');
+                    setCountdown('cd-hours', '00');
+                    setCountdown('cd-mins', '00');
+                    setCountdown('cd-secs', '00');
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                setCountdown('cd-days', String(days).padStart(2, '0'));
+                setCountdown('cd-hours', String(hours).padStart(2, '0'));
+                setCountdown('cd-mins', String(mins).padStart(2, '0'));
+                setCountdown('cd-secs', String(secs).padStart(2, '0'));
+            }
+
+            updateTimer();
+            countdownInterval = setInterval(updateTimer, 1000);
+        }
+
+        // 9. Xử lý RSVP và Sổ lưu bút
+        document.querySelectorAll('input[name="attendance"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const countWrapper = document.getElementById('guest-count-wrapper');
+                if (e.target.value === 'Sẽ tham dự') {
+                    countWrapper.classList.remove('hidden');
+                } else {
+                    countWrapper.classList.add('hidden');
+                }
+            });
+        });
+
+        async function handleGuestSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const status = document.querySelector('input[name="attendance"]:checked').value;
+            const count = status === 'Sẽ tham dự' ? document.getElementById('guest-count').value : '';
+            const wish = document.getElementById('guest-wish').value.trim();
+
+            if (!name || !wish) return;
+
+            const submitButton = e.submitter;
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch(`/api/wishes?card=${encodeURIComponent(currentCardId)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, status, count, wish })
+                });
+                if (!response.ok) throw new Error('Submit failed');
+                const savedWish = await response.json();
+                wishesList.unshift(savedWish);
+                renderWishes();
+                document.getElementById('rsvp-form').reset();
+                document.getElementById('guest-count-wrapper').classList.remove('hidden');
+                triggerCelebration();
+                showToast('💖 Cảm ơn bạn đã gửi lời chúc đến bé!');
+            } catch (error) {
+                showToast('Không thể lưu lời chúc. Vui lòng thử lại!', 'error');
+            } finally {
+                submitButton.disabled = false;
+            }
+        }
+
+        async function loadWishes() {
+            try {
+                const response = await fetch(`/api/wishes?card=${encodeURIComponent(currentCardId)}`);
+                if (!response.ok) throw new Error('Load failed');
+                wishesList = await response.json();
+            } catch (error) {
+                wishesList = [];
+            }
+            renderWishes();
+        }
+
+        function renderWishes() {
+            const container = document.getElementById('wishes-list');
+            document.getElementById('wishes-count').textContent = wishesList.length;
+
+            container.innerHTML = wishesList.map(item => `
+                <div class="bg-white p-3.5 rounded-2xl border theme-border shadow-2xs">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold text-xs theme-text-dark">${escapeHTML(item.name)}</span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full theme-bg-accent theme-primary-text">
+                            ${escapeHTML(item.status)} ${item.count ? `(${escapeHTML(item.count)})` : ''}
+                        </span>
+                    </div>
+                    <p class="text-xs theme-text-dark/85 leading-relaxed">${escapeHTML(item.wish)}</p>
+                    <p class="text-[10px] theme-text-muted mt-1.5 text-right">${item.time}</p>
+                </div>
+            `).join('');
+        }
+
+        // Chống XSS cơ bản khi hiển thị lời chúc
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // 10. Sao chép văn bản lời mời & Tạo Link chia sẻ (dùng document.execCommand để tương thích iframe)
+        function fallbackCopyText(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Không thể sao chép tự động, vui lòng thử lại!', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyInvitationText() {
+            const formattedDate = formatVietnameseDateTime(cardData.datetime);
+            const text = `🎀 THIỆP MỜI TIỆC ĐẦY THÁNG 🎀\n\nGia đình Ba ${cardData.dad} & Mẹ ${cardData.mom} trân trọng kính mời Quý vị đến chung vui tiệc mừng đầy tháng của ${cardData.nickname} (${cardData.fullname}).\n\n⏰ Thời gian: ${formattedDate}\n📍 Địa điểm: ${cardData.venueName} - ${cardData.venueAddress}\n\nSự hiện diện của Quý vị là niềm vinh hạnh lớn của gia đình!`;
+            fallbackCopyText(text, '📋 Đã sao chép nội dung lời mời!');
+        }
+
+        async function copyShareLink() {
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('card', currentCardId);
+            url.searchParams.set('t', cardData.theme);
+            url.searchParams.set('n', cardData.nickname);
+            url.searchParams.set('f', cardData.fullname);
+            url.searchParams.set('d', cardData.dad);
+            url.searchParams.set('m', cardData.mom);
+            url.searchParams.set('dt', cardData.datetime);
+            url.searchParams.set('l', cardData.lunar);
+            url.searchParams.set('vn', cardData.venueName);
+            url.searchParams.set('va', cardData.venueAddress);
+            url.searchParams.set('msg', cardData.message);
+
+            fallbackCopyText(url.toString(), '🔗 Đã sao chép link thiệp cá nhân hóa!');
+        }
+
+        // Khởi chạy ban đầu
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadAccount();
+            await loadFromURL();
+            await loadWishes();
+        });
+    </script>
+</body>
+</html>
